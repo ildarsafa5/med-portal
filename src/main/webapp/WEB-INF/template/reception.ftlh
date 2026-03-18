@@ -43,6 +43,7 @@
 </div>
 
 <script>
+
     document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('doctorSelect').addEventListener('change', function() {
             var doctorId = this.value;

@@ -25,6 +25,5 @@ public class DoctorStoryServlet extends HttpServlet {
         request.setAttribute("appointments", appointmentsList);
         request.setAttribute("error",request.getParameter("error"));
         request.getRequestDispatcher("/doctorstory.ftlh").forward(request, response);
-
     }
 }

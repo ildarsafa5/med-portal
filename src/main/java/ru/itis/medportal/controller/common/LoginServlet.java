@@ -34,21 +34,21 @@ public class LoginServlet extends HttpServlet {
         String resource = request.getAttribute("contextPath") + "/";
         String error;
         try {
-            if(session == null || (session.getAttribute("doctor") == null && session.getAttribute("patient") == null && session.getAttribute("admin") == null)) {
+            if (session == null || (session.getAttribute("doctor") == null && session.getAttribute("patient") == null && session.getAttribute("admin") == null)) {
                 DoctorService doctorService = (DoctorService) getServletContext().getAttribute("doctorService");
                 PatientService patientService = (PatientService) getServletContext().getAttribute("patientService");
                 DoctorDTO doctor = doctorService.checkAccount(request.getParameter("email"), request.getParameter("password"));
                 PatientDTO patient = patientService.checkAccount(request.getParameter("email"), request.getParameter("password"));
-                if(doctor != null) {
-                    session =  request.getSession(true);
+                if (doctor != null) {
+                    session = request.getSession(true);
                     session.setAttribute("doctor", doctor);
                     resource = request.getAttribute("contextPath") + "/main";
                 } else if (patient != null) {
-                    session =  request.getSession(true);
+                    session = request.getSession(true);
                     session.setAttribute("patient", patient);
                     resource = request.getAttribute("contextPath") + "/main";
                 } else if ("admin@mail.ru".equals(request.getParameter("email")) && "admin".equals(request.getParameter("password"))) {
-                    session =  request.getSession(true);
+                    session = request.getSession(true);
                     session.setAttribute("admin", "admin");
                     resource = request.getAttribute("contextPath") + "/admin/show";
                 } else {
@@ -58,7 +58,7 @@ public class LoginServlet extends HttpServlet {
             }
         } catch (ValidationException e) {
             error = URLEncoder.encode(e.getMessage(), "UTF-8");
-            resource = request.getAttribute("contextPath") + "/login?errormessage="+error;
+            resource = request.getAttribute("contextPath") + "/login?errormessage=" + error;
         }
         return resource;
     }
