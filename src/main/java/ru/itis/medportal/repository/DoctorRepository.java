@@ -1,58 +1,31 @@
 package ru.itis.medportal.repository;
 
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
 import ru.itis.medportal.model.Doctor;
-import ru.itis.medportal.util.SqlQuery;
+import java.util.List;
+import java.util.Optional;
 
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 
-public class DoctorRepository extends AbstractUserRepository<Doctor> {
+public interface DoctorRepository extends JpaRepository<Doctor, Long>, JpaSpecificationExecutor<Doctor> {
 
-    public DoctorRepository() {
-        super("doctor", "doctor_id");
-    }
+    @Query("SELECT d FROM Doctor d LEFT JOIN FETCH d.specializations s WHERE d.id =:id")
+    Optional<Doctor> findByIdWithSpecializations(Long id);
 
-    @Override
-    protected String getInsertSql() {
-        return SqlQuery.DOCTOR_INSERT.get();
-    }
+    @Query("SELECT d FROM Doctor d LEFT JOIN FETCH d.workingHours w WHERE d.id=:id")
+    Optional<Doctor> findByIdWithWorkingHours(Long id);
 
-    @Override
-    protected String getUpdateSql() {
-        return SqlQuery.DOCTOR_UPDATE.get();
-    }
+    @Query("SELECT DISTINCT d FROM Doctor d LEFT JOIN FETCH d.specializations s WHERE s.id = :specId")
+    List<Doctor> findBySpecializationId(Long specId);
 
-    @Override
-    protected String getFindbyEmailSql() {
-        return SqlQuery.DOCTOR_FIND_BY_EMAIL.get();
-    }
+    @Query("SELECT d FROM Doctor d LEFT JOIN FETCH d.specializations WHERE d.onlineConsultations = true")
+    List<Doctor> findOnlineDoctors();
 
-    @Override
-    protected void setInsertParameters(PreparedStatement stmt, Doctor doctor) throws SQLException {
-        stmt.setString(1, doctor.getEmail());
-        stmt.setString(2, doctor.getPassword());
-        stmt.setString(3, doctor.getName());
-        stmt.setString(4, doctor.getSurname());
-        stmt.setBoolean(5, doctor.isOnlineConsultations());
-        stmt.setString(6, doctor.getAboutMe());
-    }
+    @Query("SELECT d FROM Doctor d LEFT JOIN FETCH d.specializations WHERE d.pricePerVisitRub < " +
+           "(SELECT AVG(d2.pricePerVisitRub) FROM Doctor d2 JOIN d2.specializations s2 WHERE s2 MEMBER OF d.specializations)")
+    List<Doctor> findDoctorsWithPriceBelowAverage();
 
-    @Override
-    protected void setUpdateParameters(PreparedStatement stmt, Doctor doctor) throws SQLException {
-        setInsertParameters(stmt, doctor);
-        stmt.setLong(7, doctor.getId());
-    }
-
-    @Override
-    protected Doctor mapResultSet(ResultSet rs) throws SQLException {
-        Doctor doctor = new Doctor();
-        setBaseFields(doctor, rs);
-
-        doctor.setId(rs.getLong("doctor_id"));
-        doctor.setOnlineConsultations(rs.getBoolean("online_consultations"));
-        doctor.setAboutMe(rs.getString("about_me"));
-
-        return doctor;
-    }
+    boolean existsByEmail(String email);
 }

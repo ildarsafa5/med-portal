@@ -1,0 +1,223 @@
+@baseUrl = http://localhost:8080
+
+### Логин админа
+POST {{baseUrl}}/auth/login
+Content-Type: application/x-www-form-urlencoded
+
+email=admin@test.ru&password=admin123
+
+### Создать специализацию
+POST {{baseUrl}}/specializations
+Content-Type: application/json
+
+{
+  "name": "Терапевт",
+  "description": "Врач общей практики"
+}
+
+### Создать ещё одну специализацию
+POST {{baseUrl}}/specializations
+Content-Type: application/json
+
+{
+  "name": "Хирург",
+  "description": "Проводит операции"
+}
+
+### Получить специализацию по ID
+GET {{baseUrl}}/specializations/1
+
+### Обновить специализацию
+PUT {{baseUrl}}/specializations/1
+Content-Type: application/json
+
+{
+  "name": "Терапевт (обновлено)",
+  "description": "Описание обновлено"
+}
+
+### Выход админа
+POST {{baseUrl}}/auth/logout
+
+
+### Регистрация врача
+POST {{baseUrl}}/doctors
+Content-Type: application/json
+
+{
+  "name": "Анна",
+  "surname": "Смирнова",
+  "email": "doctor@test.ru",
+  "password": "password123",
+  "aboutMe": "Врач высшей категории",
+  "onlineConsultations": true,
+  "pricePerVisitRub": 2500,
+  "experienceYears": 10,
+  "specializationIds": [1]
+}
+
+### Логин врача
+POST {{baseUrl}}/auth/login
+Content-Type: application/x-www-form-urlencoded
+
+email=doctor@test.ru&password=password123
+
+### Добавить рабочий час
+POST {{baseUrl}}/working-hours
+Content-Type: application/json
+
+{
+  "dayOfWeek": "MONDAY",
+  "startTime": "09:00:00",
+  "endTime": "18:00:00"
+}
+
+### Выход врача
+POST {{baseUrl}}/auth/logout
+
+
+### Регистрация пациента
+POST {{baseUrl}}/patients
+Content-Type: application/json
+
+{
+  "name": "Иван",
+  "surname": "Петров",
+  "email": "ivan@test.ru",
+  "password": "password123",
+  "dateOfBirth": "2000-01-01",
+  "address": "г. Казань, ул. Баумана, д. 10",
+  "phone": "+7 (777) 123-45-67",
+  "insuranceNumber": "1234567890123456"
+}
+
+### Логин пациента
+POST {{baseUrl}}/auth/login
+Content-Type: application/x-www-form-urlencoded
+
+email=ivan@test.ru&password=password123
+
+### Получить доступные слоты врача
+GET {{baseUrl}}/working-hours/1/slots/2026-05-20
+
+### Создать запись на приём
+POST {{baseUrl}}/appointments
+Content-Type: application/json
+
+{
+  "doctorId": 1,
+  "scheduledTime": "2026-05-20T10:00:00",
+  "complaints": "Головная боль, слабость"
+}
+
+### Выход пациента
+POST {{baseUrl}}/auth/logout
+
+### Логин врача
+POST {{baseUrl}}/auth/login
+Content-Type: application/x-www-form-urlencoded
+
+email=doctor@test.ru&password=password123
+
+### Подтвердить запись (CONFIRMED)
+POST {{baseUrl}}/appointments/1/confirm
+
+### Начать приём (IN_PROGRESS)
+POST {{baseUrl}}/appointments/1/start
+
+### Завершить приём (COMPLETED)
+POST {{baseUrl}}/appointments/1/complete
+Content-Type: application/json
+
+{
+  "recomendation": "Принимать витамины, отдых 3 дня"
+}
+
+### Выход врача
+POST {{baseUrl}}/auth/logout
+
+
+### Логин пациента
+POST {{baseUrl}}/auth/login
+Content-Type: application/x-www-form-urlencoded
+
+email=ivan@test.ru&password=password123
+
+### Обновить профиль пациента
+PUT {{baseUrl}}/patients
+Content-Type: application/json
+
+{
+  "name": "Иван",
+  "surname": "Петров-Обновлено",
+  "address": "г. Казань, ул. Кремлевская, д. 5",
+  "dateOfBirth": "2000-01-01",
+  "phone": "+7 (777) 999-99-99",
+  "insuranceNumber": "6543210987654321"
+}
+
+### Выход пациента
+POST {{baseUrl}}/auth/logout
+
+### Логин врача
+POST {{baseUrl}}/auth/login
+Content-Type: application/x-www-form-urlencoded
+
+email=doctor@test.ru&password=password123
+
+### Обновить профиль врача
+PUT {{baseUrl}}/doctors
+Content-Type: application/json
+
+{
+  "name": "Анна",
+  "surname": "Смирнова-Обновлено",
+  "aboutMe": "Врач высшей категории, стаж 12 лет",
+  "onlineConsultations": true,
+  "pricePerVisitRub": 3000,
+  "experienceYears": 12,
+  "specializationIds": [1]
+}
+
+### Выход врача
+POST {{baseUrl}}/auth/logout
+
+
+### Логин врача
+POST {{baseUrl}}/auth/login
+Content-Type: application/x-www-form-urlencoded
+
+email=doctor@test.ru&password=password123
+
+### Удалить рабочий час (ID из пункта 2.3)
+DELETE {{baseUrl}}/working-hours/1
+
+### Выход врача
+POST {{baseUrl}}/auth/logout
+
+### Логин врача
+POST {{baseUrl}}/auth/login
+Content-Type: application/x-www-form-urlencoded
+
+email=doctor@test.ru&password=password123
+
+### Загрузить файл
+POST {{baseUrl}}/files/upload?folder=appointments
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="test.pdf"
+
+< ./test.pdf
+--boundary--
+
+### Получить ссылку на скачивание
+POST {{baseUrl}}/files/download
+Content-Type: application/json
+
+{
+  "filePath": "appointments/test-uuid.pdf"
+}
+
+### Выход
+POST {{baseUrl}}/auth/logout

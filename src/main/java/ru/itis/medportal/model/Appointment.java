@@ -1,40 +1,83 @@
 package ru.itis.medportal.model;
 
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
+
+@Entity
+@Table(name = "appointments")
 public class Appointment {
-    private Long appId;
-    private Long doctorId;
-    private Long patientId;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "appointment_id")
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "doctor_id", nullable = false)
+    private Doctor doctor;
+
+    @ManyToOne
+    @JoinColumn(name = "patient_id", nullable = false)
+    private Patient patient;
+
     private String complaints;
+
+    @Column(name = "document_path")
     private String documentPath;
-    private String recomFromDoc;
+
+    private String recommendation;
+
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
+
+    @Column(name = "scheduled_time", nullable = false)
     private LocalDateTime scheduledTime;
-    private String status;
 
-    public Long getAppId() {
-        return appId;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private AppointmentStatus status;
+
+    @Column(name = "price_at_booking")
+    private Double priceAtBooking;
+
+
+    public enum AppointmentStatus {
+        PENDING,
+        CONFIRMED,
+        IN_PROGRESS,
+        COMPLETED,
+        CANCELLED
     }
 
-    public void setAppId(Long appId) {
-        this.appId = appId;
+    public Appointment() {
+        this.createdAt = LocalDateTime.now();
+        this.status = AppointmentStatus.PENDING;
     }
 
-    public Long getDoctorId() {
-        return doctorId;
+    public Long getId() {
+        return id;
     }
 
-    public void setDoctorId(Long doctorId) {
-        this.doctorId = doctorId;
+    public void setId(Long id) {
+        this.id = id;
     }
 
-    public Long getPatientId() {
-        return patientId;
+    public Doctor getDoctor() {
+        return doctor;
     }
 
-    public void setPatientId(Long patientId) {
-        this.patientId = patientId;
+    public void setDoctor(Doctor doctor) {
+        this.doctor = doctor;
+    }
+
+    public Patient getPatient() {
+        return patient;
+    }
+
+    public void setPatient(Patient patient) {
+        this.patient = patient;
     }
 
     public String getComplaints() {
@@ -49,14 +92,16 @@ public class Appointment {
         return documentPath;
     }
 
-    public void setDocumentPath(String documentPath) {this.documentPath = documentPath;}
-
-    public String getRecomFromDoc() {
-        return recomFromDoc;
+    public void setDocumentPath(String documentPath) {
+        this.documentPath = documentPath;
     }
 
-    public void setRecomFromDoc(String recomFromDoc) {
-        this.recomFromDoc = recomFromDoc;
+    public String getRecommendation() {
+        return recommendation;
+    }
+
+    public void setRecommendation(String recommendation) {
+        this.recommendation = recommendation;
     }
 
     public LocalDateTime getCreatedAt() {
@@ -75,12 +120,32 @@ public class Appointment {
         this.scheduledTime = scheduledTime;
     }
 
-    public String getStatus() {
+    public AppointmentStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(AppointmentStatus status) {
         this.status = status;
     }
 
+    public Double getPriceAtBooking() {
+        return priceAtBooking;
+    }
+
+    public void setPriceAtBooking(Double priceAtBooking) {
+        this.priceAtBooking = priceAtBooking;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Appointment that = (Appointment) o;
+        return Objects.equals(id, that.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
 }

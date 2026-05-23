@@ -1,44 +1,65 @@
 package ru.itis.medportal.service;
 
 
-import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import ru.itis.medportal.dto.request.SpecializationRequest;
+import ru.itis.medportal.dto.response.SpecializationResponse;
+import ru.itis.medportal.mapper.SpecializationMapper;
 import ru.itis.medportal.model.Specialization;
+import ru.itis.medportal.exception.SpecializationNotFoundException;
 import ru.itis.medportal.repository.SpecializationRepository;
-
 import java.util.List;
 
+@Service
+@Transactional(readOnly = true)
 public class SpecializationService {
-
     private final SpecializationRepository specializationRepository;
+    private final SpecializationMapper specializationMapper;
 
-    public SpecializationService(SpecializationRepository specializationRepository) {
+    public SpecializationService(SpecializationRepository specializationRepository,SpecializationMapper specializationMapper) {
         this.specializationRepository = specializationRepository;
+        this.specializationMapper = specializationMapper;
     }
 
-    public List<Specialization> findAll() {return specializationRepository.findAll();}
 
-
-    public void save(HttpServletRequest req) {
-        String name = req.getParameter("name");
-        String description = req.getParameter("description");
-        Specialization spec = new Specialization();
-        spec.setName(name.trim());
-        spec.setDescription(description != null ? description.trim() : null);
-        specializationRepository.save(spec);
+    public Specialization findById(Long id) {
+        return specializationRepository.findById(id).orElseThrow(() -> new SpecializationNotFoundException("Специализация не найдена"));
     }
 
-    public void update(HttpServletRequest req) {
-        String name = req.getParameter("name");
-        String description = req.getParameter("description");
-        Long specId = Long.parseLong(req.getParameter("specId"));
-        Specialization spec = new Specialization();
-        spec.setSpecId(specId);
-        spec.setName(name.trim());
-        spec.setDescription(description != null ? description.trim() : null);
-        specializationRepository.update(spec);
+    public List<SpecializationResponse> findAll() {
+        return specializationMapper.toSpecializationResponseList(specializationRepository.findAll());
     }
 
-    public void deleteSpecialization(Long specId) {
-        specializationRepository.delete(specId);
+    @Transactional
+    public SpecializationResponse save(SpecializationRequest specialization) {
+        Specialization saved = specializationRepository.save(specializationMapper.toSpecialization(specialization));
+        return specializationMapper.toSpecializationResponse(saved);
+    }
+
+    @Transactional
+    @CacheEvict(value = "doctors",allEntries = true)
+    public SpecializationResponse update(Long id, SpecializationRequest specializationDetails) {
+        Specialization specialization = findById(id);
+        
+        if (specializationDetails.getName() != null) {
+            specialization.setName(specializationDetails.getName());
+        }
+        if (specializationDetails.getDescription() != null) {
+            specialization.setDescription(specializationDetails.getDescription());
+        }
+        
+        Specialization updated = specializationRepository.save(specialization);
+        return specializationMapper.toSpecializationResponse(updated);
+    }
+
+    @Transactional
+    @CacheEvict(value = "doctors",allEntries = true)
+    public void delete(Long id) {
+        if (!specializationRepository.existsById(id)) {
+            throw new SpecializationNotFoundException("Специализация не найдена");
+        }
+        specializationRepository.deleteById(id);
     }
 }

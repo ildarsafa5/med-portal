@@ -1,36 +1,66 @@
 package ru.itis.medportal.service;
 
-import ru.itis.medportal.dto.PatientDTO;
+
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import ru.itis.medportal.dto.request.PatientUpdateRequest;
+import ru.itis.medportal.dto.response.PatientResponse;
+import ru.itis.medportal.mapper.PatientMapper;
 import ru.itis.medportal.model.Patient;
-import ru.itis.medportal.repository.AbstractUserRepository;
-import ru.itis.medportal.util.ValidateUtil;
+import ru.itis.medportal.model.User;
+import ru.itis.medportal.exception.PatientNotFoundException;
+import ru.itis.medportal.repository.PatientRepository;
+import java.time.LocalDateTime;
 
+@Service
+@Transactional(readOnly = true)
+public class PatientService {
 
-public class PatientService extends AbstractUserService<Patient, PatientDTO> {
-    public PatientService(AbstractUserRepository<Patient> repository) {
-        super(repository);
+    private final PatientRepository patientRepository;
+    private final PatientMapper patientMapper;
+
+    public PatientService(PatientRepository patientRepository,
+                          PatientMapper patientMapper) {
+        this.patientRepository = patientRepository;
+        this.patientMapper = patientMapper;
     }
 
-    @Override
-    protected PatientDTO createUserDTO(Patient patient) {
-        try {
-            PatientDTO patientDTO = new  PatientDTO();
-            patientDTO.setName(patient.getName());
-            patientDTO.setSurname(patient.getSurname());
-            patientDTO.setEmail(patient.getEmail());
-            patientDTO.setId(patient.getId());
-            patientDTO.setDateOfBirth(patient.getDateOfBirth());
-            patientDTO.setAddress(patient.getAddress());
-            return patientDTO;
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return null;
+    public Patient findById(Long id) {
+        return patientRepository.findById(id).orElseThrow(() -> new PatientNotFoundException("Пациент не найден"));
     }
 
-    @Override
-    protected void validateSpecificFields(Patient user) {
-        ValidateUtil.validateBirthDate(user.getDateOfBirth());
-        ValidateUtil.validateText(user.getAddress());
+    @Cacheable(value = "patients", key = "#id")
+    public PatientResponse findPatientById(Long id) {
+        return patientMapper.toPatientResponse(findById(id));
+    }
+
+    @Transactional
+    @CachePut(value = "patients",key = "#result.id")
+    public PatientResponse save(Patient patient) {
+        patient.setRole(User.Role.ROLE_PATIENT);
+        patient.setCreatedAt(LocalDateTime.now());
+        return patientMapper.toPatientResponse(patientRepository.save(patient));
+    }
+
+
+    @Transactional
+    @CachePut(value = "patients", key = "#id")
+    public PatientResponse update(Long id, PatientUpdateRequest patientDetails) {
+        Patient patient = findById(id);
+
+        patient.setName(patientDetails.getName());
+        patient.setSurname(patientDetails.getSurname());
+        patient.setDateOfBirth(patientDetails.getDateOfBirth());
+        patient.setAddress(patientDetails.getAddress());
+        patient.setPhone(patientDetails.getPhone());
+        patient.setInsuranceNumber(patientDetails.getInsuranceNumber());
+
+        return patientMapper.toPatientResponse(patient);
+    }
+
+    public boolean existsByEmail(String email) {
+        return patientRepository.existsByEmail(email);
     }
 }

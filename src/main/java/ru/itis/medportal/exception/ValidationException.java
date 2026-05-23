@@ -1,7 +1,12 @@
 package ru.itis.medportal.exception;
 
-public class ValidationException extends RuntimeException {
-  public ValidationException(String message) {
-    super(message);
-  }
+
+import org.springframework.http.HttpStatus;
+
+public class ValidationException extends ServiceException {
+    
+    public ValidationException(String message) {
+        super(message, HttpStatus.BAD_REQUEST);
+    }
+
 }
