@@ -30,9 +30,7 @@ public class FileRestController implements FileApi {
     @PostMapping("/download")
     public ResponseEntity<FileUrlResponse> downloadFile(@RequestBody FileRequest request) throws Exception {
         String filePath = request.getFilePath();
-        System.out.println("Download requested for: " + filePath);
-            FileUrlResponse url = minioService.getPresignedUrl(filePath, 3600);
-            System.out.println("Generated URL: " + url);
-            return ResponseEntity.ok(url);
+        FileUrlResponse url = minioService.getPresignedUrl(filePath, 3600);
+        return ResponseEntity.ok(url);
     }
 }

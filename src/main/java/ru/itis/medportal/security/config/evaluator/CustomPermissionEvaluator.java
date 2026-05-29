@@ -51,33 +51,10 @@ public class CustomPermissionEvaluator implements PermissionEvaluator {
             return false;
         }
 
-        if ("APPOINTMENT_CONFIRM".equals(permissionType) && targetDomainObject instanceof Long) {
-            Long appointmentId = (Long) targetDomainObject;
-            Appointment appointment = appointmentService.findById(appointmentId);
-            
-            boolean isDoctor = userDetails.getAuthorities().stream()
-                    .anyMatch(a -> a.getAuthority().equals("ROLE_DOCTOR"));
-            
-            if (!isDoctor) {
-                return false;
-            }
-            return appointment.getDoctor().getId().equals(currentUserId);
-        }
-
-        if ("APPOINTMENT_START".equals(permissionType) && targetDomainObject instanceof Long) {
-            Long appointmentId = (Long) targetDomainObject;
-            Appointment appointment = appointmentService.findById(appointmentId);
-            
-            boolean isDoctor = userDetails.getAuthorities().stream()
-                    .anyMatch(a -> a.getAuthority().equals("ROLE_DOCTOR"));
-            
-            if (!isDoctor) {
-                return false;
-            }
-            return appointment.getDoctor().getId().equals(currentUserId);
-        }
-
-        if ("APPOINTMENT_COMPLETE".equals(permissionType) && targetDomainObject instanceof Long) {
+        if (("APPOINTMENT_CONFIRM".equals(permissionType) ||
+                "APPOINTMENT_START".equals(permissionType) ||
+                "APPOINTMENT_COMPLETE".equals(permissionType))
+                && targetDomainObject instanceof Long) {
             Long appointmentId = (Long) targetDomainObject;
             Appointment appointment = appointmentService.findById(appointmentId);
             
