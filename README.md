@@ -5,9 +5,9 @@
 ## Стек
 
 - **Java 17**, Spring Boot, Spring MVC (MPA), Spring Security
+- **Redis**
 - **FreeMarker** — шаблонизатор
 - **PostgreSQL**, Spring Data JPA + JPQL
-- **Redis** — кэширование списков записей
 - **MinIO** — хранение файлов-документов по приёмам
 - **Mailjet API** (через OkHttp) — отправка email-уведомлений
 - **MapStruct** — маппинг сущностей в DTO
@@ -38,7 +38,7 @@
 | `ROLE_DOCTOR` | Управление расписанием, подтверждение / завершение приёмов, загрузка документов |
 | `ROLE_ADMIN` | Полный CRUD специализаций |
 
-Spring Security: form-login, BCrypt (strength 12), кастомный `CustomPermissionEvaluator`.
+Spring Security: form-login, BCrypt,система ролей как лёгкая авторизация, кастомный `CustomPermissionEvaluator` - как сложная.
 
 ## REST API
 
