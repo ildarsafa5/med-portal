@@ -1,1 +1,56 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/gYdPT_hR)
+# MedPortal
+
+Веб-приложение для записи к врачу. Пациенты ищут врачей по специализации, записываются на приём, врачи управляют расписанием и ведут историю приёмов, администратор управляет справочником специализаций.
+
+## Стек
+
+- **Java 17**, Spring Boot, Spring MVC (MPA), Spring Security
+- **FreeMarker** — шаблонизатор
+- **PostgreSQL**, Spring Data JPA + JPQL
+- **Redis** — кэширование списков записей
+- **MinIO** — хранение файлов-документов по приёмам
+- **Mailjet API** (через OkHttp) — отправка email-уведомлений
+- **MapStruct** — маппинг сущностей в DTO
+- **SpringDoc OpenAPI** — документация REST API (Swagger UI)
+
+
+## Сущности
+
+Всего 6 JPA-сущностей, стратегия наследования `JOINED`:
+
+- `User` — базовая: email, пароль, роль
+- `Doctor` — опыт, описание, стоимость приёма, онлайн-консультации
+- `Patient` — дата рождения, адрес, телефон, полис
+- `Specialization` — название и описание специализации
+- `WorkingHour` — рабочие часы врача (день недели, начало, конец)
+- `Appointment` — запись на приём, статус, жалобы, рекомендации, цена
+
+Связи:
+- `Doctor` ↔ `Specialization` — ManyToMany
+- `Doctor` → `WorkingHour` — OneToMany
+- `Doctor` / `Patient` → `Appointment` — OneToMany
+
+## Роли и доступ
+
+| Роль | Возможности |
+|---|---|
+| `ROLE_PATIENT` | Поиск врачей, запись на приём, история своих записей |
+| `ROLE_DOCTOR` | Управление расписанием, подтверждение / завершение приёмов, загрузка документов |
+| `ROLE_ADMIN` | Полный CRUD специализаций |
+
+Spring Security: form-login, BCrypt (strength 12), кастомный `CustomPermissionEvaluator`.
+
+## REST API
+
+Реализован REST для сущностей: Doctor, Patient, Appointment, Specialization, WorkingHour, File.
+
+Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+
+## Что ещё реализовано
+
+- **AJAX** — любой запрос кроме запросов страницы выполняется через него.
+- **Внешний API** — Mailjet подключён вручную через OkHttp (асинхронно, отдельный пул потоков), письма уходят при изменении статуса записи
+- **Кэширование** — записи по ID пациента/врача кэшируются в Redis, инвалидируются через `@CacheEvict`
+- **Подзапрос** — использован в одном из JPQL-запросов при выборке доступных слотов
+- **Конвертеры** — кастомные Spring-конвертеры для типов запросов
+- **Защита форм** — валидация на сервере, POST/Redirect/GET где нужно, CSRF-защита включена через Spring Security - токен пробрасывается в шаблонах при каждом не GET запросе
